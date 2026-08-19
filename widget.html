@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>MCUBE Dialer</title>
+
+    <script src="https://live.zwidgets.com/js-sdk/1.2/ZohoEmbededAppSDK.min.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f6f8;
+            color: #202124;
+        }
+
+        .dialer {
+            width: 320px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .phone-input {
+            width: 100%;
+            height: 50px;
+            border: 1px solid #d5d9df;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 20px;
+            text-align: center;
+            outline: none;
+        }
+
+        .phone-input:focus {
+            border-color: #2f6fed;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            margin-bottom: 14px;
+        }
+
+        .action-btn {
+            flex: 1;
+            height: 36px;
+            background: white;
+            border: 1px solid #d7dbe0;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .key {
+            height: 55px;
+            border: 1px solid #e0e3e7;
+            border-radius: 9px;
+            background: #fafbfc;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .key:hover {
+            background: #eef1f5;
+        }
+
+        .call-btn {
+            width: 100%;
+            height: 50px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #22a06b;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .call-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            min-height: 35px;
+            margin-top: 12px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .info {
+            color: #666;
+        }
+
+        .success {
+            color: #16804f;
+        }
+
+        .error {
+            color: #c62828;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="dialer">
+
+    <div class="title">
+        MCUBE Dialer
+    </div>
+
+
+    <input
+        id="phoneNumber"
+        class="phone-input"
+        type="tel"
+        inputmode="tel"
+        placeholder="Enter number"
+        autocomplete="off"
+    >
+
+
+    <div class="actions">
+
+        <button
+            id="clearButton"
+            class="action-btn"
+            type="button"
+        >
+            Clear
+        </button>
+
+
+        <button
+            id="backButton"
+            class="action-btn"
+            type="button"
+        >
+            ⌫ Backspace
+        </button>
+
+    </div>
+
+
+    <div class="keypad">
+
+        <button class="key" data-value="1">1</button>
+        <button class="key" data-value="2">2</button>
+        <button class="key" data-value="3">3</button>
+
+        <button class="key" data-value="4">4</button>
+        <button class="key" data-value="5">5</button>
+        <button class="key" data-value="6">6</button>
+
+        <button class="key" data-value="7">7</button>
+        <button class="key" data-value="8">8</button>
+        <button class="key" data-value="9">9</button>
+
+        <button class="key" data-value="*">*</button>
+        <button class="key" data-value="0">0</button>
+        <button class="key" data-value="#">#</button>
+
+    </div>
+
+
+    <button
+        id="callButton"
+        class="call-btn"
+        type="button"
+    >
+        📞 Call
+    </button>
+
+
+    <div
+        id="status"
+        class="status info"
+    >
+        Enter a number to call.
+    </div>
+
+</div>
+
+
+<script>
+
+    const phoneNumber =
+        document.getElementById("phoneNumber");
+
+    const callButton =
+        document.getElementById("callButton");
+
+    const status =
+        document.getElementById("status");
+
+
+    // ==========================================
+    // STATUS
+    // ==========================================
+
+    function showStatus(message, type)
+    {
+        status.innerText = message;
+
+        status.className =
+            "status " + type;
+    }
+
+
+    // ==========================================
+    // KEYPAD
+    // ==========================================
+
+    document.querySelectorAll(".key")
+    .forEach(function(button)
+    {
+
+        button.addEventListener(
+            "click",
+            function()
+            {
+
+                phoneNumber.value +=
+                    button.getAttribute("data-value");
+
+                phoneNumber.focus();
+
+            }
+        );
+
+    });
+
+
+    // ==========================================
+    // CLEAR
+    // ==========================================
+
+    document.getElementById("clearButton")
+    .addEventListener(
+        "click",
+        function()
+        {
+
+            phoneNumber.value = "";
+
+            showStatus(
+                "Enter a number to call.",
+                "info"
+            );
+
+            phoneNumber.focus();
+
+        }
+    );
+
+
+    // ==========================================
+    // BACKSPACE
+    // ==========================================
+
+    document.getElementById("backButton")
+    .addEventListener(
+        "click",
+        function()
+        {
+
+            phoneNumber.value =
+                phoneNumber.value.slice(0, -1);
+
+            phoneNumber.focus();
+
+        }
+    );
+
+
+    // ==========================================
+    // CLEAN PHONE
+    // ==========================================
+
+    function cleanPhone(phone)
+    {
+
+        return String(phone || "")
+            .trim()
+            .replace(/\s+/g, "")
+            .replace(/-/g, "");
+
+    }
+
+
+    // ==========================================
+    // CALL
+    // ==========================================
+
+    callButton.addEventListener(
+        "click",
+        function()
+        {
+
+            const customerPhone =
+                cleanPhone(phoneNumber.value);
+
+
+            if(customerPhone === "")
+            {
+
+                showStatus(
+                    "Please enter customer phone number.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            callButton.disabled = true;
+
+
+            showStatus(
+                "Initiating call...",
+                "info"
+            );
+
+
+            // ==================================
+            // SEND TO ZOHO FUNCTION
+            // ==================================
+
+            const requestData =
+            {
+                "arguments":
+                    JSON.stringify(
+                    {
+                        "customerPhone":
+                            customerPhone
+                    })
+            };
+
+
+            console.log(
+                "MCUBE Request:",
+                requestData
+            );
+
+
+            ZOHO.CRM.FUNCTIONS.execute(
+                "MCUBE_Outbound_Call",
+                requestData
+            )
+            .then(
+                function(response)
+                {
+
+                    console.log(
+                        "MCUBE Response:",
+                        response
+                    );
+
+
+                    let output = "";
+
+
+                    if(
+                        response &&
+                        response.details &&
+                        response.details.output
+                    )
+                    {
+
+                        output =
+                            response.details.output;
+
+                    }
+                    else
+                    {
+
+                        output =
+                            JSON.stringify(response);
+
+                    }
+
+
+                    const result =
+                        String(output).toLowerCase();
+
+
+                    if(
+                        result.includes("success") ||
+                        result.includes("initiated")
+                    )
+                    {
+
+                        showStatus(
+                            output,
+                            "success"
+                        );
+
+                    }
+                    else
+                    {
+
+                        showStatus(
+                            output,
+                            "error"
+                        );
+
+                    }
+
+
+                    callButton.disabled = false;
+
+                }
+            )
+            .catch(
+                function(error)
+                {
+
+                    console.error(
+                        "MCUBE Error:",
+                        error
+                    );
+
+
+                    showStatus(
+                        "Unable to initiate call.",
+                        "error"
+                    );
+
+
+                    callButton.disabled = false;
+
+                }
+            );
+
+        }
+    );
+
+
+    // ==========================================
+    // ENTER KEY
+    // ==========================================
+
+    phoneNumber.addEventListener(
+        "keydown",
+        function(event)
+        {
+
+            if(event.key === "Enter")
+            {
+                callButton.click();
+            }
+
+        }
+    );
+
+
+    // ==========================================
+    // ZOHO INITIALIZATION
+    // ==========================================
+
+    ZOHO.embeddedApp.init()
+    .then(
+        function()
+        {
+
+            console.log(
+                "MCUBE Widget Initialized"
+            );
+
+        }
+    )
+    .catch(
+        function(error)
+        {
+
+            console.error(
+                "Widget Initialization Error:",
+                error
+            );
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
