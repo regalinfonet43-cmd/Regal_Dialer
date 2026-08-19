@@ -98,10 +98,6 @@
             background: #eef1f5;
         }
 
-        .key:active {
-            background: #e1e5ea;
-        }
-
         .call-btn {
             width: 100%;
             height: 50px;
@@ -113,10 +109,6 @@
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-        }
-
-        .call-btn:hover {
-            background: #198754;
         }
 
         .call-btn:disabled {
@@ -248,7 +240,15 @@
 
 
     // ==========================================
-    // STATUS FUNCTION
+    // FUNCTION API NAME
+    // ==========================================
+
+    const MCUBE_FUNCTION_API_NAME =
+        "mcube_outbound_call";
+
+
+    // ==========================================
+    // STATUS
     // ==========================================
 
     function showStatus(message, type)
@@ -281,7 +281,7 @@
 
 
     // ==========================================
-    // CLEAR BUTTON
+    // CLEAR
     // ==========================================
 
     document.getElementById("clearButton")
@@ -302,7 +302,7 @@
 
 
     // ==========================================
-    // BACKSPACE BUTTON
+    // BACKSPACE
     // ==========================================
 
     document.getElementById("backButton")
@@ -319,32 +319,33 @@
 
 
     // ==========================================
-    // CLEAN PHONE NUMBER
+    // CLEAN PHONE
     // ==========================================
 
     function cleanPhone(phone)
     {
-        return String(phone || "")
-            .trim()
-            .replace(/\s+/g, "")
-            .replace(/-/g, "");
+        let number =
+            String(phone || "").trim();
+
+        number =
+            number.replace(/\s+/g, "");
+
+        number =
+            number.replace(/-/g, "");
+
+        return number;
     }
 
 
     // ==========================================
-    // FORMAT PHONE NUMBER
+    // FORMAT PHONE
     // ==========================================
 
-    function formatPhoneForMCUBE(phone)
+    function formatPhone(phone)
     {
         let number =
             cleanPhone(phone);
 
-        /*
-         * If user enters +91XXXXXXXXXX,
-         * remove +91 because MCUBE API
-         * is working with 10 digit number.
-         */
 
         if(number.startsWith("+91"))
         {
@@ -352,10 +353,6 @@
                 number.substring(3);
         }
 
-        /*
-         * If user enters 91XXXXXXXXXX
-         * without + sign.
-         */
 
         if(
             number.startsWith("91") &&
@@ -366,65 +363,37 @@
                 number.substring(2);
         }
 
+
         return number;
     }
 
 
     // ==========================================
-    // VALIDATE PHONE
-    // ==========================================
-
-    function validatePhone(phone)
-    {
-        /*
-         * Allow digits, * and #
-         * because keypad contains
-         * * and #.
-         */
-
-        if(phone === "")
-        {
-            return false;
-        }
-
-        /*
-         * MCUBE customer number for
-         * normal call should be 10 digits.
-         */
-
-        if(!/^\d{10}$/.test(phone))
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-
-    // ==========================================
-    // CALL BUTTON
+    // CALL
     // ==========================================
 
     callButton.addEventListener(
         "click",
         function()
         {
-            // ==================================
-            // Get Customer Phone
-            // ==================================
 
             const customerPhone =
-                formatPhoneForMCUBE(
+                formatPhone(
                     phoneNumber.value
                 );
 
 
             console.log(
-                "=================================="
+                "===================================="
             );
 
             console.log(
-                "MCUBE DIALER START"
+                "REGAL MCUBE DIALER"
+            );
+
+            console.log(
+                "Function API Name:",
+                MCUBE_FUNCTION_API_NAME
             );
 
             console.log(
@@ -437,21 +406,31 @@
                 customerPhone
             );
 
+            console.log(
+                "===================================="
+            );
+
 
             // ==================================
-            // Validate
+            // PHONE VALIDATION
             // ==================================
 
-            if(!validatePhone(customerPhone))
+            if(customerPhone === "")
+            {
+                showStatus(
+                    "Please enter phone number.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            if(!/^\d{10}$/.test(customerPhone))
             {
                 showStatus(
                     "Please enter a valid 10 digit phone number.",
                     "error"
-                );
-
-                console.error(
-                    "Invalid Customer Phone:",
-                    customerPhone
                 );
 
                 return;
@@ -459,7 +438,7 @@
 
 
             // ==================================
-            // Disable Button
+            // DISABLE CALL BUTTON
             // ==================================
 
             callButton.disabled = true;
@@ -472,58 +451,63 @@
 
 
             // ==================================
-            // Zoho Function Request
+            // REQUEST DATA
             // ==================================
 
             const requestData =
             {
-                "arguments":
+                arguments:
                     JSON.stringify(
                     {
-                        "customerPhone":
+                        customerPhone:
                             customerPhone
                     })
             };
 
 
             console.log(
-                "MCUBE Request:",
+                "REQUEST DATA:",
                 requestData
             );
 
 
+            // ==================================
+            // EXECUTE REST API FUNCTION
+            // ==================================
+
             console.log(
-                "Calling Zoho Function API Name:",
-                "mcube_outbound_call"
+                "Executing Function:",
+                MCUBE_FUNCTION_API_NAME
             );
 
 
-            // ==================================
-            // EXECUTE ZOHO CRM FUNCTION
-            // ==================================
-
             ZOHO.CRM.FUNCTIONS.execute(
-                "mcube_outbound_call",
+                MCUBE_FUNCTION_API_NAME,
                 requestData
             )
             .then(
                 function(response)
                 {
+
                     console.log(
-                        "=================================="
+                        "===================================="
                     );
 
                     console.log(
-                        "MCUBE FUNCTION RESPONSE:"
+                        "ZOHO FUNCTION RESPONSE:"
                     );
 
                     console.log(
                         response
                     );
 
+                    console.log(
+                        "===================================="
+                    );
+
 
                     // ==================================
-                    // Get Output
+                    // RESPONSE STRING
                     // ==================================
 
                     let output = "";
@@ -558,129 +542,122 @@
 
 
                     console.log(
-                        "Function Output:",
+                        "FUNCTION OUTPUT:",
                         output
                     );
 
 
-                    // ==================================
-                    // Convert Output to String
-                    // ==================================
-
-                    const result =
+                    const outputText =
                         String(output);
 
 
-                    const resultLower =
-                        result.toLowerCase();
+                    const lowerOutput =
+                        outputText.toLowerCase();
 
 
                     // ==================================
-                    // Detect Function Error
+                    // NOT ACTIVE ERROR
                     // ==================================
 
                     if(
-                        resultLower.includes(
+                        lowerOutput.includes(
                             "not_active"
-                        ) ||
-                        resultLower.includes(
-                            "api_name"
-                        ) ||
-                        resultLower.includes(
-                            "error"
-                        ) ||
-                        resultLower.includes(
-                            "failed"
                         )
                     )
                     {
+
                         showStatus(
-                            result,
+                            "Zoho Function is inactive. Please check the Function REST API settings.",
                             "error"
                         );
+
                     }
 
+
                     // ==================================
-                    // Detect Success
+                    // SUCCESS
                     // ==================================
 
                     else if(
-                        resultLower.includes(
+                        lowerOutput.includes(
                             "success"
                         ) ||
-                        resultLower.includes(
+                        lowerOutput.includes(
                             "initiated"
                         ) ||
-                        resultLower.includes(
+                        lowerOutput.includes(
                             "succ"
-                        ) ||
-                        resultLower.includes(
-                            "call id"
                         )
                     )
                     {
+
                         showStatus(
                             "📞 Call initiated successfully.",
                             "success"
                         );
+
                     }
 
+
                     // ==================================
-                    // Unknown Response
+                    // ERROR
+                    // ==================================
+
+                    else if(
+                        lowerOutput.includes(
+                            "error"
+                        ) ||
+                        lowerOutput.includes(
+                            "failed"
+                        )
+                    )
+                    {
+
+                        showStatus(
+                            outputText,
+                            "error"
+                        );
+
+                    }
+
+
+                    // ==================================
+                    // OTHER RESPONSE
                     // ==================================
 
                     else
                     {
+
                         showStatus(
-                            result,
+                            outputText,
                             "info"
                         );
+
                     }
 
 
-                    // ==================================
-                    // Enable Button
-                    // ==================================
-
                     callButton.disabled = false;
 
-
-                    console.log(
-                        "MCUBE DIALER END"
-                    );
-
-                    console.log(
-                        "=================================="
-                    );
                 }
             )
             .catch(
                 function(error)
                 {
-                    console.error(
-                        "=================================="
-                    );
 
                     console.error(
-                        "MCUBE FUNCTION ERROR:"
-                    );
-
-                    console.error(
+                        "MCUBE FUNCTION ERROR:",
                         error
-                    );
-
-                    console.error(
-                        "=================================="
                     );
 
 
                     showStatus(
-                        "Unable to initiate call. Please try again.",
+                        "Unable to initiate call.",
                         "error"
                     );
 
 
                     callButton.disabled = false;
+
                 }
             );
 
@@ -696,10 +673,12 @@
         "keydown",
         function(event)
         {
+
             if(event.key === "Enter")
             {
                 callButton.click();
             }
+
         }
     );
 
@@ -709,7 +688,7 @@
     // ==========================================
 
     console.log(
-        "=================================="
+        "===================================="
     );
 
     console.log(
@@ -717,7 +696,12 @@
     );
 
     console.log(
-        "FUNCTION API NAME: mcube_outbound_call"
+        "FUNCTION API NAME:",
+        MCUBE_FUNCTION_API_NAME
+    );
+
+    console.log(
+        "===================================="
     );
 
 
@@ -725,20 +709,14 @@
     .then(
         function()
         {
-            console.log(
-                "=================================="
-            );
 
             console.log(
                 "MCUBE WIDGET INITIALIZED"
             );
 
             console.log(
-                "FUNCTION API NAME: mcube_outbound_call"
-            );
-
-            console.log(
-                "=================================="
+                "Function API Name:",
+                MCUBE_FUNCTION_API_NAME
             );
 
 
@@ -746,20 +724,24 @@
                 "Enter a number to call.",
                 "info"
             );
+
         }
     )
     .catch(
         function(error)
         {
+
             console.error(
                 "Widget Initialization Error:",
                 error
             );
 
+
             showStatus(
                 "Widget initialization failed.",
                 "error"
             );
+
         }
     );
 
